@@ -1,17 +1,11 @@
-local opt = vim.opt
+-- Options are automatically loaded before lazy.nvim startup
+-- Default options that are always set: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/options.lua
+-- Add any additional options here
 
-opt.number = true
-opt.relativenumber = true
-opt.tabstop = 2
-opt.shiftwidth = 2
-opt.expandtab = true
-opt.autoindent = true
-opt.wrap = true
-opt.ignorecase = true
-opt.smartcase = true
-opt.cursorline = true
-opt.termguicolors = true
-opt.signcolumn = "yes"
-opt.fillchars = { eob = " " }
-opt.clipboard:append("unnamedplus")
-opt.backupcopy = 'yes'
+vim.opt.relativenumber = false
+
+-- Desactivar autoformateo al guardar
+vim.g.autoformat = false
+
+-- Desactiva la detección automática de la raíz del proyecto de LazyVim
+vim.g.root_spec = { "cwd" }
