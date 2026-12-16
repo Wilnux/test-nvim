@@ -169,3 +169,45 @@ set -g pane-active-border-style "fg=#fe8019"
 ```
 
 ### Recordar que esta configuracion se debe aplicar para el tema de estilos solo en en el ".tmux.conf" mientras que el otro apartado de ".tmux.conf.local " viene a ser el enlace simbólico
+
+## Imágenes en Neovim dentro de tmux (image.nvim + soporte .avif)
+
+Para ver imágenes (`.png`, `.jpg`, `.webp`, `.gif`, `.avif`) en Neovim, tanto dentro como fuera de tmux, con el plugin `3rd/image.nvim` y el protocolo de imágenes de kitty (Ghostty/kitty).
+
+### 1. Instalación extra (necesaria para `.avif`)
+
+ImageMagick lee los `.avif` con **libheif**. Sin esta librería los `.avif` se quedan en blanco (con o sin tmux) y `magick` da el error `no decode delegate for this image format`.
+
+```bash
+sudo pacman -S libheif
+```
+
+Comprobar que ImageMagick ya lee AVIF (debe mostrar el tamaño de la imagen, sin errores):
+
+```bash
+magick identify ruta/a/imagen.avif
+```
+
+### 2. Configuración necesaria en `~/.config/tmux/tmux.conf`
+
+Ya incluida en la configuración de arriba. Sin esto, tmux bloquea las imágenes:
+
+```bash
+set -g allow-passthrough on   # deja pasar el protocolo de imágenes de kitty a la terminal
+set -g visual-activity off    # valor por defecto; image.nvim lo recomienda en off
+```
+
+Recargar tmux después de cambiarlo: `tmux source-file ~/.config/tmux/tmux.conf` (o `prefix + q`).
+
+### 3. Opción agregada en `~/.config/nvim/lua/plugins/image.lua`
+
+```lua
+hijack_file_patterns = { "*.png", "*.jpg", "*.jpeg", "*.gif", "*.webp", "*.avif" },
+-- tmux: oculta las imágenes al cambiar de ventana/sesión para que no se "peguen" encima de otros panes
+tmux_show_only_in_active_window = true,
+```
+
+### Notas
+
+- Después de instalar `libheif` o cambiar la configuración, cierra **todos** los Neovim y vuelve a abrirlos.
+- El aviso `W325: Ignoring swapfile from Nvim process...` no tiene que ver con las imágenes: solo indica que el mismo archivo está abierto en otro Neovim.
